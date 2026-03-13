@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Inventory - SNB Hospital{% endblock %}
+{% block header %}Inventory Management{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card shadow p-4 border-start border-4 border-danger">
+            <h6 class="text-muted mb-0">Low Stock Alerts</h6>
+            <p class="h3 fw-bold mb-0">{{ low_stock|length }}</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow p-4 border-start border-4 border-warning">
+            <h6 class="text-muted mb-0">Expiring Soon</h6>
+            <p class="h3 fw-bold mb-0">{{ expiring|length }}</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow p-4 border-start border-4 border-primary">
+            <h6 class="text-muted mb-0">Total Medicines</h6>
+            <p class="h3 fw-bold mb-0">{{ medicines|length }}</p>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex gap-2 mb-4">
+    <a href="{{ url_for('inventory_purchases') }}" class="btn btn-primary">Purchases</a>
+    <a href="{{ url_for('inventory_suppliers') }}" class="btn btn-primary">Suppliers</a>
+    <a href="{{ url_for('inventory_purchases_add') }}" class="btn btn-success">New Purchase</a>
+</div>
+
+<div class="card shadow overflow-hidden">
+    <table class="table table-hover mb-0">
+        <thead class="table-light">
+            <tr>
+                <th>Medicine</th>
+                <th>Batch</th>
+                <th class="text-end">Stock</th>
+                <th>Expiry</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for medicine in medicines %}
+            <tr class="{% if medicine.is_low_stock %}table-danger{% elif medicine.is_expiring_soon %}table-warning{% endif %}">
+                <td class="fw-medium">{{ medicine.medicine_name }}</td>
+                <td>{{ medicine.batch_number or '-' }}</td>
+                <td class="text-end {% if medicine.is_low_stock %}text-danger fw-bold{% endif %}">{{ medicine.quantity }}</td>
+                <td class="{% if medicine.is_expiring_soon %}text-danger{% endif %}">{{ medicine.expiry_date|date if medicine.expiry_date else '-' }}</td>
+                <td>
+                    {% if medicine.is_low_stock %}
+                    <span class="badge bg-danger">Low Stock</span>
+                    {% elif medicine.is_expiring_soon %}
+                    <span class="badge bg-warning text-dark">Expiring</span>
+                    {% else %}
+                    <span class="badge bg-success">OK</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

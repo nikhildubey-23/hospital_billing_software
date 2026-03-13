@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Bills - SNB Hospital{% endblock %}
+{% block header %}All Bills{% endblock %}
+
+{% block content %}
+<form method="GET" class="card shadow p-3 mb-4">
+    <div class="row g-3 align-items-end">
+        <div class="col-auto">
+            <label class="form-label small text-muted mb-1">From</label>
+            <input type="date" name="date_from" value="{{ request.args.get('date_from', '') }}" class="form-control">
+        </div>
+        <div class="col-auto">
+            <label class="form-label small text-muted mb-1">To</label>
+            <input type="date" name="date_to" value="{{ request.args.get('date_to', '') }}" class="form-control">
+        </div>
+        <div class="col-auto">
+            <label class="form-label small text-muted mb-1">Type</label>
+            <select name="bill_type" class="form-select">
+                <option value="">All</option>
+                <option value="OPD">OPD</option>
+                <option value="LAB">Lab</option>
+                <option value="PHARMACY">Pharmacy</option>
+            </select>
+        </div>
+        <div class="col-auto">
+            <label class="form-label small text-muted mb-1">Status</label>
+            <select name="status" class="form-select">
+                <option value="">All</option>
+                <option value="pending">Pending</option>
+                <option value="paid">Paid</option>
+            </select>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">Filter</button>
+        </div>
+    </div>
+</form>
+
+<div class="card shadow overflow-hidden">
+    <table class="table table-hover mb-0">
+        <thead class="table-light">
+            <tr>
+                <th>Bill #</th>
+                <th>Patient</th>
+                <th>Type</th>
+                <th class="text-end">Amount</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th class="text-end">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for bill in bills.items %}
+            <tr>
+                <td class="font-monospace">{{ bill.bill_number }}</td>
+                <td>{{ bill.patient.full_name }}</td>
+                <td>{{ bill.bill_type }}</td>
+                <td class="text-end fw-medium">{{ bill.net_amount|currency }}</td>
+                <td>
+                    <span class="badge {% if bill.status == 'paid' %}bg-success{% else %}bg-warning{% endif %}">
+                        {{ bill.status }}
+                    </span>
+                </td>
+                <td>{{ bill.created_at|date }}</td>
+                <td class="text-end">
+                    <a href="{{ url_for('billing_view', id=bill.id) }}" class="btn btn-link btn-sm">View</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="7" class="text-center py-4 text-muted">No bills found</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if bills.pages > 1 %}
+<nav class="mt-4">
+    <ul class="pagination justify-content-center mb-0">
+        {% if bills.has_prev %}
+        <li class="page-item"><a href="{{ url_for('billing_list', page=bills.prev_num) }}" class="page-link">Previous</a></li>
+        {% endif %}
+        <li class="page-item disabled"><span class="page-link">Page {{ bills.page }} of {{ bills.pages }}</span></li>
+        {% if bills.has_next %}
+        <li class="page-item"><a href="{{ url_for('billing_list', page=bills.next_num) }}" class="page-link">Next</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

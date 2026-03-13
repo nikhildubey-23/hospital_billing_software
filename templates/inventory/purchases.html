@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Purchases - SNB Hospital{% endblock %}
+{% block header %}Purchase Orders{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <a href="{{ url_for('inventory_purchases_add') }}" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i>New Purchase
+    </a>
+</div>
+
+<div class="card shadow overflow-hidden">
+    <table class="table table-hover mb-0">
+        <thead class="table-light">
+            <tr>
+                <th>Invoice #</th>
+                <th>Supplier</th>
+                <th>Date</th>
+                <th class="text-end">Amount</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for purchase in purchases %}
+            <tr>
+                <td class="font-monospace">{{ purchase.invoice_number }}</td>
+                <td>{{ purchase.supplier.supplier_name if purchase.supplier else '-' }}</td>
+                <td>{{ purchase.purchase_date|date }}</td>
+                <td class="text-end">{{ purchase.total_amount|currency }}</td>
+                <td>
+                    <span class="badge rounded-pill {% if purchase.status == 'completed' %}bg-success{% else %}bg-warning{% endif %}">
+                        {{ purchase.status }}
+                    </span>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" class="text-center py-4 text-muted">No purchases found</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

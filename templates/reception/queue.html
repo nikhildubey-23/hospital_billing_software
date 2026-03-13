@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Queue - SNB Hospital{% endblock %}
+{% block header %}Patient Queue{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <form method="GET" class="d-flex gap-2">
+        <select name="doctor_id" class="form-select" style="width: auto;">
+            <option value="">All Doctors</option>
+            {% for doctor in doctors %}
+            <option value="{{ doctor.id }}" {% if selected_doctor == doctor.id %}selected{% endif %}>{{ doctor.full_name }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-primary">Filter</button>
+    </form>
+    <a href="{{ url_for('queue_add') }}" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i>Generate Token
+    </a>
+</div>
+
+<div class="row g-4">
+    {% for doctor in doctors %}
+    <div class="col-md-4">
+        <div class="card shadow p-3">
+            <h5 class="mb-3">{{ doctor.full_name }}</h5>
+            <div class="d-flex flex-column gap-2">
+                {% for token in tokens %}
+                {% if token.doctor_id == doctor.id %}
+                <div class="d-flex justify-content-between align-items-center p-2 rounded {% if token.status == 'waiting' %}bg-warning bg-opacity-10{% elif token.status == 'called' %}bg-primary bg-opacity-10{% else %}bg-success bg-opacity-10{% endif %}">
+                    <div class="d-flex align-items-center">
+                        <span class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold me-2" style="width: 32px; height: 32px;">
+                            {{ token.token_number }}
+                        </span>
+                        <div>
+                            <p class="mb-0 fw-medium">{{ token.patient.full_name }}</p>
+                            <small class="text-muted">{{ token.patient.patient_id }}</small>
+                        </div>
+                    </div>
+                    <div>
+                        {% if token.status == 'waiting' %}
+                        <a href="{{ url_for('queue_call', id=token.id) }}" class="btn btn-primary btn-sm">Call</a>
+                        {% elif token.status == 'called' %}
+                        <a href="{{ url_for('queue_complete', id=token.id) }}" class="btn btn-success btn-sm">Done</a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

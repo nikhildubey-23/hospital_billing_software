@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Prescription - SNB Hospital{% endblock %}
+{% block header %}Prescription Details{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 no-print">
+    <a href="{{ url_for('prescriptions') }}" class="text-decoration-none">
+        <i class="fas fa-arrow-left me-1"></i>Back
+    </a>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('prescriptions_print', id=prescription.id) }}" target="_blank" class="btn btn-outline-secondary">
+            <i class="fas fa-print me-2"></i>Print
+        </a>
+        <a href="{{ url_for('prescriptions_to_bill', id=prescription.id) }}" class="btn btn-success">
+            <i class="fas fa-file-invoice me-2"></i>Create Pharmacy Bill
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="text-center border-bottom pb-3 mb-4">
+            <h2 class="text-primary">SNB Hospital</h2>
+            <p class="text-muted">Prescription</p>
+        </div>
+        
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <p class="text-muted small mb-1">Patient</p>
+                <p class="fw-medium">{{ prescription.patient.full_name }}</p>
+            </div>
+            <div class="col-md-6">
+                <p class="text-muted small mb-1">Date</p>
+                <p>{{ prescription.prescription_date|date }}</p>
+            </div>
+            <div class="col-md-6">
+                <p class="text-muted small mb-1">Doctor</p>
+                <p>{{ prescription.doctor.full_name if prescription.doctor else '-' }}</p>
+            </div>
+        </div>
+        
+        {% if prescription.chief_complaint %}
+        <div class="mb-4">
+            <p class="text-muted small mb-1">Chief Complaint</p>
+            <p>{{ prescription.chief_complaint }}</p>
+        </div>
+        {% endif %}
+        
+        <h5 class="mb-3">Medicines</h5>
+        <table class="table table-bordered mb-4">
+            <thead class="table-light">
+                <tr>
+                    <th>Medicine</th>
+                    <th>Dosage</th>
+                    <th>Frequency</th>
+                    <th>Duration</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in prescription.items %}
+                <tr>
+                    <td>{{ item.medicine_name }}</td>
+                    <td>{{ item.dosage or '-' }}</td>
+                    <td>{{ item.frequency or '-' }}</td>
+                    <td>{{ item.duration or '-' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        {% if prescription.notes %}
+        <div>
+            <p class="text-muted small mb-1">Notes</p>
+            <p>{{ prescription.notes }}</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

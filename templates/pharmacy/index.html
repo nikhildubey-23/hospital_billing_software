@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Pharmacy - SNB Hospital{% endblock %}
+{% block header %}Pharmacy{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <form method="GET" class="d-flex gap-2">
+        <input type="text" name="search" value="{{ search }}" placeholder="Search medicines..." class="form-control" style="width: 250px;">
+        <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('pharmacy_billing') }}" class="btn btn-success">
+            <i class="fas fa-file-invoice-dollar me-2"></i>New Bill
+        </a>
+        <a href="{{ url_for('pharmacy_medicines_add') }}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Add Medicine
+        </a>
+    </div>
+</div>
+
+<div class="card shadow overflow-hidden">
+    <table class="table table-hover mb-0">
+        <thead class="table-light">
+            <tr>
+                <th>Medicine Name</th>
+                <th>Generic Name</th>
+                <th>Manufacturer</th>
+                <th class="text-end">Stock</th>
+                <th class="text-end">Price</th>
+                <th>Expiry</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for medicine in medicines %}
+            <tr class="{% if medicine.is_low_stock %}table-danger{% elif medicine.is_expiring_soon %}table-warning{% endif %}">
+                <td class="fw-medium">{{ medicine.medicine_name }}</td>
+                <td>{{ medicine.generic_name or '-' }}</td>
+                <td>{{ medicine.manufacturer or '-' }}</td>
+                <td class="text-end {% if medicine.is_low_stock %}text-danger fw-bold{% endif %}">{{ medicine.quantity }}</td>
+                <td class="text-end">{{ medicine.price|currency }}</td>
+                <td class="{% if medicine.is_expiring_soon %}text-danger{% endif %}">{{ medicine.expiry_date|date if medicine.expiry_date else '-' }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" class="text-center py-4 text-muted">No medicines found</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

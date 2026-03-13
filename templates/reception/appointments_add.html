@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Book Appointment - SNB Hospital{% endblock %}
+{% block header %}Book Appointment{% endblock %}
+
+{% block content %}
+<form method="POST" class="card shadow p-4" style="max-width: 42rem;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label">Patient *</label>
+            <select name="patient_id" required class="form-select">
+                <option value="">Select Patient</option>
+                {% for patient in patients %}
+                <option value="{{ patient.id }}" {% if selected_patient == patient.id %}selected{% endif %}>{{ patient.full_name }} ({{ patient.patient_id }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Doctor *</label>
+            <select name="doctor_id" required class="form-select">
+                <option value="">Select Doctor</option>
+                {% for doctor in doctors %}
+                <option value="{{ doctor.id }}">{{ doctor.full_name }} - {{ doctor.department }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Date *</label>
+            <input type="date" name="appointment_date" required value="" class="form-control">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Time</label>
+            <input type="time" name="appointment_time" class="form-control">
+        </div>
+        <div class="col-12">
+            <label class="form-label">Notes</label>
+            <textarea name="notes" rows="2" class="form-control"></textarea>
+        </div>
+    </div>
+    <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-primary">
+            <i class="fas fa-save me-2"></i>Book Appointment
+        </button>
+        <a href="{{ url_for('appointments') }}" class="btn btn-secondary">Cancel</a>
+    </div>
+</form>
+{% endblock %}

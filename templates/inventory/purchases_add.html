@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}New Purchase - SNB Hospital{% endblock %}
+{% block header %}New Purchase Order{% endblock %}
+
+{% block content %}
+<form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+    <div class="card">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Supplier</label>
+                    <select name="supplier_id" class="form-select">
+                        <option value="">Select Supplier</option>
+                        {% for supplier in suppliers %}
+                        <option value="{{ supplier.id }}">{{ supplier.supplier_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Purchase Date</label>
+                    <input type="date" name="purchase_date" class="form-control">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Invoice Number</label>
+                    <input type="text" name="invoice_number" class="form-control">
+                </div>
+            </div>
+            
+            <h5 class="mt-4 mb-3">Purchase Items</h5>
+            <table class="table" id="itemsTable">
+                <thead>
+                    <tr>
+                        <th>Medicine</th>
+                        <th style="width: 100px;">Qty</th>
+                        <th style="width: 120px;">Rate</th>
+                        <th style="width: 120px;">Amount</th>
+                        <th style="width: 50px;"></th>
+                    </tr>
+                </thead>
+                <tbody id="itemsBody">
+                    <tr>
+                        <td>
+                            <select name="medicine_id[]" class="form-select">
+                                <option value="">Select Medicine</option>
+                                {% for medicine in medicines %}
+                                <option value="{{ medicine.id }}">{{ medicine.medicine_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </td>
+                        <td><input type="number" name="quantity[]" value="1" min="1" class="form-control qty"></td>
+                        <td><input type="number" step="0.01" name="rate[]" class="form-control rate"></td>
+                        <td><input type="text" class="form-control amount" readonly></td>
+                        <td><button type="button" onclick="removeRow(this)" class="btn btn-outline-danger btn-sm"><i class="fas fa-trash"></i></button></td>
+                    </tr>
+                </tbody>
+            </table>
+            <button type="button" onclick="addRow()" class="btn btn-link text-decoration-none">
+                <i class="fas fa-plus me-1"></i>Add Item
+            </button>
+            
+            <div class="row mt-3">
+                <div class="col-md-4">
+                    <label class="form-label">Total Amount</label>
+                    <input type="text" id="totalAmount" class="form-control bg-light" readonly>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Discount (%)</label>
+                    <input type="number" name="discount_percent" id="discountPercent" value="0" min="0" max="100" class="form-control">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Net Amount</label>
+                    <input type="text" id="netAmount" class="form-control bg-light fw-bold" readonly>
+                </div>
+            </div>
+            
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save me-2"></i>Create Purchase
+                </button>
+                <a href="{{ url_for('inventory_purchases') }}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </div>
+    </div>
+</form>
+
+<script>
+function addRow() {
+    const tbody = document.getElementById('itemsBody');
+    const row = tbody.insertRow();
+    row.innerHTML = `
+        <td>
+            <select name="medicine_id[]" class="form-select">
+                <option value="">Select Medicine</option>
+                {% for medicine in medicines %}
+                <option value="{{ medicine.id }}">{{ medicine.medicine_name }}</option>
+                {% endfor %}
+            </select>
+        </td>
+        <td><input type="number" name="quantity[]" value="1" min="1" class="form-control qty"></td>
+        <td><input type="number" step="0.01" name="rate[]" class="form-control rate"></td>
+        <td><input type="text" class="form-control amount" readonly></td>
+        <td><button type="button" onclick="removeRow(this)" class="btn btn-outline-danger btn-sm"><i class="fas fa-trash"></i></button></td>
+    `;
+    attachListeners(row);
+}
+
+function removeRow(btn) {
+    if (document.querySelectorAll('#itemsBody tr').length > 1) {
+        btn.closest('tr').remove();
+        calculateTotal();
+    }
+}
+
+function attachListeners(row) {
+    row.querySelector('.qty').addEventListener('input', calculateTotal);
+    row.querySelector('.rate').addEventListener('input', calculateTotal);
+}
+
+document.querySelectorAll('#itemsBody tr').forEach(attachListeners);
+
+function calculateTotal() {
+    let total = 0;
+    document.querySelectorAll('#itemsBody tr').forEach(row => {
+        const qty = parseFloat(row.querySelector('.qty').value) || 0;
+        const rate = parseFloat(row.querySelector('.rate').value) || 0;
+        const amount = qty * rate;
+        row.querySelector('.amount').value = amount.toFixed(2);
+        total += amount;
+    });
+    
+    const discountPercent = parseFloat(document.getElementById('discountPercent').value) || 0;
+    const discount = total * discountPercent / 100;
+    const net = total - discount;
+    
+    document.getElementById('totalAmount').value = total.toFixed(2);
+    document.getElementById('netAmount').value = net.toFixed(2);
+}
+
+document.getElementById('discountPercent').addEventListener('input', calculateTotal);
+</script>
+{% endblock %}

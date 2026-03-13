@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Billing - SNB Hospital{% endblock %}
+{% block header %}Create Bill{% endblock %}
+
+{% block content %}
+<form method="POST" action="{{ url_for('billing_create') }}" class="mb-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+    <div class="card shadow p-4 mb-4">
+        <h5 class="mb-3">Bill Details</h5>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Patient *</label>
+                <select name="patient_id" id="patientSelect" required class="form-select">
+                    <option value="">Select Patient</option>
+                    {% for patient in patients %}
+                    <option value="{{ patient.id }}" {% if selected_patient and selected_patient.id == patient.id %}selected{% endif %}>{{ patient.full_name }} ({{ patient.patient_id }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Bill Type *</label>
+                <select name="bill_type" id="billType" class="form-select">
+                    <option value="OPD" {% if bill_type == 'OPD' %}selected{% endif %}>OPD Consultation</option>
+                    <option value="LAB" {% if bill_type == 'LAB' %}selected{% endif %}>Lab Test</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Payment Mode</label>
+                <select name="payment_mode" class="form-select">
+                    <option value="Cash">Cash</option>
+                    <option value="Card">Card</option>
+                    <option value="UPI">UPI</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow p-4 mb-4">
+        <h5 class="mb-3">Bill Items</h5>
+        <table class="table" id="itemsTable">
+            <thead>
+                <tr>
+                    <th>Item Name</th>
+                    <th style="width: 100px;">Qty</th>
+                    <th style="width: 130px;">Rate</th>
+                    <th style="width: 130px;">Amount</th>
+                    <th style="width: 50px;"></th>
+                </tr>
+            </thead>
+            <tbody id="itemsBody">
+                <tr>
+                    <td><input type="text" name="item_name[]" class="form-control" placeholder="Service/Item name"></td>
+                    <td><input type="number" name="quantity[]" value="1" min="1" class="form-control qty"></td>
+                    <td><input type="number" step="0.01" name="rate[]" class="form-control rate"></td>
+                    <td><input type="text" class="form-control amount" readonly></td>
+                    <td><button type="button" onclick="removeRow(this)" class="btn btn-outline-danger btn-sm"><i class="fas fa-trash"></i></button></td>
+                </tr>
+            </tbody>
+        </table>
+        <button type="button" onclick="addRow()" class="btn btn-link text-decoration-none">
+            <i class="fas fa-plus me-1"></i>Add Item
+        </button>
+    </div>
+
+    <div class="card shadow p-4 mb-4">
+        <h5 class="mb-3">Payment Details</h5>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Total Amount</label>
+                <input type="text" id="totalAmount" class="form-control bg-light" readonly>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Discount (%)</label>
+                <input type="number" name="discount_percent" id="discountPercent" value="0" min="0" max="100" class="form-control">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Net Amount</label>
+                <input type="text" id="netAmount" class="form-control bg-light fw-bold" readonly>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary btn-lg">
+            <i class="fas fa-save me-2"></i>Create Bill
+        </button>
+        <a href="{{ url_for('billing_list') }}" class="btn btn-secondary btn-lg">Cancel</a>
+    </div>
+</form>
+
+<script>
+function addRow() {
+    const tbody = document.getElementById('itemsBody');
+    const row = tbody.insertRow();
+    row.innerHTML = `
+        <td><input type="text" name="item_name[]" class="form-control" placeholder="Service/Item name"></td>
+        <td><input type="number" name="quantity[]" value="1" min="1" class="form-control qty"></td>
+        <td><input type="number" step="0.01" name="rate[]" class="form-control rate"></td>
+        <td><input type="text" class="form-control amount" readonly></td>
+        <td><button type="button" onclick="removeRow(this)" class="btn btn-outline-danger btn-sm"><i class="fas fa-trash"></i></button></td>
+    `;
+    attachListeners(row);
+}
+
+function removeRow(btn) {
+    if (document.querySelectorAll('#itemsBody tr').length > 1) {
+        btn.closest('tr').remove();
+        calculateTotal();
+    }
+}
+
+function attachListeners(row) {
+    row.querySelector('.qty').addEventListener('input', calculateTotal);
+    row.querySelector('.rate').addEventListener('input', calculateTotal);
+}
+
+document.querySelectorAll('#itemsBody tr').forEach(attachListeners);
+
+function calculateTotal() {
+    let total = 0;
+    document.querySelectorAll('#itemsBody tr').forEach(row => {
+        const qty = parseFloat(row.querySelector('.qty').value) || 0;
+        const rate = parseFloat(row.querySelector('.rate').value) || 0;
+        const amount = qty * rate;
+        row.querySelector('.amount').value = amount.toFixed(2);
+        total += amount;
+    });
+    
+    const discountPercent = parseFloat(document.getElementById('discountPercent').value) || 0;
+    const discount = total * discountPercent / 100;
+    const net = total - discount;
+    
+    document.getElementById('totalAmount').value = total.toFixed(2);
+    document.getElementById('netAmount').value = net.toFixed(2);
+}
+
+document.getElementById('discountPercent').addEventListener('input', calculateTotal);
+</script>
+{% endblock %}

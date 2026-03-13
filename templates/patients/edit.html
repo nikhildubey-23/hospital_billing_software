@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Patient - SNB Hospital{% endblock %}
+{% block header %}Edit Patient{% endblock %}
+
+{% block content %}
+<form method="POST" class="card shadow p-4" style="max-width: 42rem;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label">First Name *</label>
+            <input type="text" name="first_name" value="{{ patient.first_name }}" required class="form-control">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Last Name *</label>
+            <input type="text" name="last_name" value="{{ patient.last_name }}" required class="form-control">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Gender *</label>
+            <select name="gender" required class="form-select">
+                <option value="Male" {% if patient.gender == 'Male' %}selected{% endif %}>Male</option>
+                <option value="Female" {% if patient.gender == 'Female' %}selected{% endif %}>Female</option>
+                <option value="Other" {% if patient.gender == 'Other' %}selected{% endif %}>Other</option>
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Date of Birth</label>
+            <input type="date" name="dob" value="{{ patient.dob }}" class="form-control">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Phone</label>
+            <input type="text" name="phone" value="{{ patient.phone or '' }}" class="form-control">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Email</label>
+            <input type="email" name="email" value="{{ patient.email or '' }}" class="form-control">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Blood Group</label>
+            <select name="blood_group" class="form-select">
+                <option value="">Select</option>
+                <option value="A+" {% if patient.blood_group == 'A+' %}selected{% endif %}>A+</option>
+                <option value="A-" {% if patient.blood_group == 'A-' %}selected{% endif %}>A-</option>
+                <option value="B+" {% if patient.blood_group == 'B+' %}selected{% endif %}>B+</option>
+                <option value="B-" {% if patient.blood_group == 'B-' %}selected{% endif %}>B-</option>
+                <option value="O+" {% if patient.blood_group == 'O+' %}selected{% endif %}>O+</option>
+                <option value="O-" {% if patient.blood_group == 'O-' %}selected{% endif %}>O-</option>
+                <option value="AB+" {% if patient.blood_group == 'AB+' %}selected{% endif %}>AB+</option>
+                <option value="AB-" {% if patient.blood_group == 'AB-' %}selected{% endif %}>AB-</option>
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Address</label>
+            <textarea name="address" rows="2" class="form-control">{{ patient.address or '' }}</textarea>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Emergency Contact</label>
+            <input type="text" name="emergency_contact" value="{{ patient.emergency_contact or '' }}" class="form-control">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Emergency Contact Name</label>
+            <input type="text" name="emergency_name" value="{{ patient.emergency_name or '' }}" class="form-control">
+        </div>
+    </div>
+    <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-primary">
+            <i class="fas fa-save me-2"></i>Update Patient
+        </button>
+        <a href="{{ url_for('patients_view', id=patient.id) }}" class="btn btn-secondary">Cancel</a>
+    </div>
+</form>
+{% endblock %}

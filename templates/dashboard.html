@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - SNB Hospital{% endblock %}
+{% block header %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-md-6 col-xl-3">
+        <div class="card border-start border-4 border-primary">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <p class="text-muted mb-1">Today's Patients</p>
+                    <h3 class="mb-0">{{ today_patients }}</h3>
+                </div>
+                <div class="bg-primary bg-opacity-10 p-3 rounded-circle">
+                    <i class="fas fa-user-injured text-primary fs-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 col-xl-3">
+        <div class="card border-start border-4 border-success">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <p class="text-muted mb-1">Today's Revenue</p>
+                    <h3 class="mb-0">{{ today_revenue|currency }}</h3>
+                </div>
+                <div class="bg-success bg-opacity-10 p-3 rounded-circle">
+                    <i class="fas fa-rupee-sign text-success fs-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 col-xl-3">
+        <div class="card border-start border-4 border-info">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <p class="text-muted mb-1">Lab Tests Today</p>
+                    <h3 class="mb-0">{{ lab_tests_today }}</h3>
+                </div>
+                <div class="bg-info bg-opacity-10 p-3 rounded-circle">
+                    <i class="fas fa-flask text-info fs-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 col-xl-3">
+        <div class="card border-start border-4 border-warning">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <p class="text-muted mb-1">Pharmacy Sales</p>
+                    <h3 class="mb-0">{{ pharmacy_sales|currency }}</h3>
+                </div>
+                <div class="bg-warning bg-opacity-10 p-3 rounded-circle">
+                    <i class="fas fa-pills text-warning fs-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-bolt"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-6">
+                        <a href="{{ url_for('patients_add') }}" class="btn btn-outline-primary w-100 p-3">
+                            <i class="fas fa-user-plus mb-2 d-block fs-4"></i> New Patient
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{{ url_for('appointments_add') }}" class="btn btn-outline-success w-100 p-3">
+                            <i class="fas fa-calendar-plus mb-2 d-block fs-4"></i> Book Appointment
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{{ url_for('queue_add') }}" class="btn btn-outline-info w-100 p-3">
+                            <i class="fas fa-ticket-alt mb-2 d-block fs-4"></i> Generate Token
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{{ url_for('billing') }}" class="btn btn-outline-warning w-100 p-3">
+                            <i class="fas fa-file-invoice mb-2 d-block fs-4"></i> Create Bill
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{{ url_for('prescriptions_add') }}" class="btn btn-outline-secondary w-100 p-3">
+                            <i class="fas fa-prescription mb-2 d-block fs-4"></i> New Prescription
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{{ url_for('reports_daily') }}" class="btn btn-outline-danger w-100 p-3">
+                            <i class="fas fa-chart-line mb-2 d-block fs-4"></i> Daily Report
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-history"></i> Recent Activities</h5>
+            </div>
+            <div class="card-body" style="max-height: 300px; overflow-y: auto;">
+                {% for log in recent_activities %}
+                <div class="d-flex align-items-center mb-2 pb-2 border-bottom">
+                    <span class="bg-primary rounded-circle p-1 me-2" style="width: 8px; height: 8px;"></span>
+                    <span class="text-muted small">{{ log.details }}</span>
+                    <span class="ms-auto text-muted small">{{ log.timestamp|datetime('%H:%M') }}</span>
+                </div>
+                {% else %}
+                <p class="text-muted text-center">No recent activities</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-keyboard"></i> Keyboard Shortcuts</h5>
+    </div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-6 col-md-3"><span class="badge bg-dark">Alt+P</span> Patients</div>
+            <div class="col-6 col-md-3"><span class="badge bg-dark">Alt+D</span> Doctors</div>
+            <div class="col-6 col-md-3"><span class="badge bg-dark">Alt+B</span> Billing</div>
+            <div class="col-6 col-md-3"><span class="badge bg-dark">?</span> Show Help</div>
+        </div>
+    </div>
+</div>
+{% endblock %}

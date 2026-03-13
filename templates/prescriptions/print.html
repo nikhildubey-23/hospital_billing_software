@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Prescription</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { padding: 20px; }
+        .prescription-box { max-width: 800px; margin: 0 auto; }
+    </style>
+</head>
+<body>
+    <div class="prescription-box">
+        <div class="text-center border-bottom pb-3 mb-4">
+            <h1 class="text-primary">SNB Hospital</h1>
+        </div>
+        <p><strong>Patient:</strong> {{ prescription.patient.full_name }}</p>
+        <p><strong>Date:</strong> {{ prescription.prescription_date|date }}</p>
+        <p><strong>Doctor:</strong> {{ prescription.doctor.full_name if prescription.doctor else '-' }}</p>
+        <h5 class="mt-4 mb-2">Medicines:</h5>
+        <ul>
+            {% for item in prescription.items %}
+            <li>{{ item.medicine_name }} - {{ item.dosage }} - {{ item.frequency }} - {{ item.duration }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    <script>window.print();</script>
+</body>
+</html>

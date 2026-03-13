@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Bill {{ bill.bill_number }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        @media print { body { -webkit-print-color-adjust: exact; } }
+    </style>
+</head>
+<body class="p-4">
+    <div class="container" style="max-width: 48rem;">
+        <div class="text-center border-bottom pb-3 mb-4">
+            <h1 class="h4 fw-bold text-primary">SNB Hospital</h1>
+            <p class="text-muted small">Management & Billing System</p>
+        </div>
+        
+        <div class="row g-3 mb-4">
+            <div class="col-6">
+                <p class="text-muted small mb-0">Bill Number</p>
+                <p class="font-monospace fw-bold">{{ bill.bill_number }}</p>
+            </div>
+            <div class="col-6">
+                <p class="text-muted small mb-0">Date</p>
+                <p>{{ bill.created_at|date }}</p>
+            </div>
+            <div class="col-6">
+                <p class="text-muted small mb-0">Patient</p>
+                <p class="fw-medium mb-0">{{ bill.patient.full_name }}</p>
+                <small class="text-muted">{{ bill.patient.patient_id }}</small>
+            </div>
+            <div class="col-6">
+                <p class="text-muted small mb-0">Bill Type</p>
+                <p>{{ bill.bill_type }}</p>
+            </div>
+        </div>
+        
+        <table class="table table-sm mb-4">
+            <thead class="table-light">
+                <tr>
+                    <th class="text-start">Item</th>
+                    <th class="text-end">Qty</th>
+                    <th class="text-end">Rate</th>
+                    <th class="text-end">Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in bill.items %}
+                <tr>
+                    <td>{{ item.item_name }}</td>
+                    <td class="text-end">{{ item.quantity }}</td>
+                    <td class="text-end">{{ item.rate|currency }}</td>
+                    <td class="text-end">{{ item.amount|currency }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <div class="d-flex justify-content-end">
+            <div style="width: 16rem;">
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Total:</span>
+                    <span>{{ bill.total_amount|currency }}</span>
+                </div>
+                {% if bill.discount > 0 %}
+                <div class="d-flex justify-content-between text-success">
+                    <span>Discount:</span>
+                    <span>-{{ bill.discount|currency }}</span>
+                </div>
+                {% endif %}
+                <div class="d-flex justify-content-between fw-bold border-top pt-2">
+                    <span>Net Amount:</span>
+                    <span>{{ bill.net_amount|currency }}</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-4 pt-3 border-top text-center">
+            <p class="text-muted small mb-0">Thank you for choosing SNB Hospital</p>
+        </div>
+    </div>
+    
+    <script>window.print();</script>
+</body>
+</html>
